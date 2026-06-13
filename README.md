@@ -1,14 +1,13 @@
 # Music Downloader
 
-> Baixe áudio do YouTube em MP3 — via interface web ou linha de comando.
+> Baixe áudio do YouTube em MP3 — via interface web.
 
 ![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js)
-![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python)
 ![Docker](https://img.shields.io/badge/Docker-✓-2496ED?logo=docker)
 ![yt-dlp](https://img.shields.io/badge/yt--dlp-✓-FF0000)
 ![License](https://img.shields.io/badge/License-GPL--2.0-blue)
 
-**Music Downloader** é uma aplicação que converte vídeos do YouTube em arquivos MP3. Possui duas interfaces: uma **web** com design moderno (glassmorphism + tema claro/escuro) e uma **CLI** em Python para uso direto no terminal.
+**Music Downloader** é uma aplicação web que converte vídeos do YouTube em arquivos MP3, com design moderno (glassmorphism + tema claro/escuro).
 
 ---
 
@@ -22,8 +21,7 @@
 | **Pasta de destino** | Escolha onde salvar os arquivos no servidor |
 | **Folder browser** | Navegue pelas pastas do servidor diretamente na interface |
 | **Tema claro/escuro** | Alternância entre dark e light mode com persistência em localStorage |
-| **Busca por nome** | CLI: busque música pelo nome ou trecho da letra |
-| **Compilação** | Gere um executável standalone com PyInstaller |
+
 
 ## Stack
 
@@ -32,8 +30,7 @@
 | Backend (Web) | Node.js + Express |
 | Frontend | HTML / CSS / JS puro (glassmorphism, CSS variables) |
 | Download | yt-dlp + ffmpeg |
-| Container | Docker (imagem node:20-slim + python3) |
-| CLI | Python 3 |
+| Container | Docker (imagem node:20-slim + python3 + ffmpeg + yt-dlp) |
 
 ## Web Interface (Docker)
 
@@ -70,40 +67,6 @@ docker rm music-downloader       # Remover
 3. Cole o link do YouTube em "Música individual"
 4. Clique em **Baixar MP3**
 
-## CLI (Python)
-
-### Pré-requisitos
-
-- Python 3 instalado
-- [yt-dlp](https://github.com/yt-dlp/yt-dlp) instalado (`pip3 install yt-dlp`)
-- ffmpeg instalado
-
-### Uso
-
-```bash
-# Baixar por link
-python3 main.py -l https://youtube.com/watch?v=...
-
-# Buscar música pelo nome ou trecho da letra
-python3 main.py -m "nome da música"
-
-# Baixar playlist
-python3 main.py -p https://youtube.com/playlist?list=...
-
-# Definir pasta de destino
-python3 main.py -l LINK -d ~/Music/
-
-# Ajuda
-python3 main.py -h
-```
-
-### Compilar executável
-
-```bash
-pip3 install pyinstaller
-pyinstaller -F --clean main.py -n download
-```
-
 ## API Endpoints
 
 | Método | Rota | Descrição |
@@ -133,7 +96,6 @@ A alternância é feita por um botão na interface (🌙/☀️) e a escolha fic
 
 ```
 Music-Downloader/
-├── main.py                      # CLI em Python
 ├── music-downloader-web/        # Interface web
 │   ├── server.js                # Servidor Express
 │   ├── package.json             # Dependências
