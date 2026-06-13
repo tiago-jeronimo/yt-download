@@ -1,49 +1,153 @@
 # Music Downloader
 
-Easy way to download music/playlists.
+> Baixe áudio do YouTube em MP3 — via interface web ou linha de comando.
 
-Baixe músicas de uma forma simples :D
+![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js)
+![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python)
+![Docker](https://img.shields.io/badge/Docker-✓-2496ED?logo=docker)
+![yt-dlp](https://img.shields.io/badge/yt--dlp-✓-FF0000)
+![License](https://img.shields.io/badge/License-GPL--2.0-blue)
 
-Esqueceu o nome da música? escreva uma parte da letra, ou simplesmente baixe pelo link.
+**Music Downloader** é uma aplicação que converte vídeos do YouTube em arquivos MP3. Possui duas interfaces: uma **web** com design moderno (glassmorphism + tema claro/escuro) e uma **CLI** em Python para uso direto no terminal.
 
-Baixe playlists inteiras do youtube.
+---
 
-// new func -> 4 threads 
+## Funcionalidades
 
-// checar antes de baixar a proxima musica se a internet caiu, se cair durante um download -> baixar dnv
+| Funcionalidade | Descrição |
+|---|---|
+| **Download individual** | Cole o link do YouTube, baixe o MP3 |
+| **Download em lote** | Vários links de uma vez (um por linha) com pasta de destino |
+| **Extração de playlist** | Cole o link da playlist e obtenha todas as URLs dos vídeos |
+| **Pasta de destino** | Escolha onde salvar os arquivos no servidor |
+| **Folder browser** | Navegue pelas pastas do servidor diretamente na interface |
+| **Tema claro/escuro** | Alternância entre dark e light mode com persistência em localStorage |
+| **Busca por nome** | CLI: busque música pelo nome ou trecho da letra |
+| **Compilação** | Gere um executável standalone com PyInstaller |
 
+## Stack
 
-# Usage: 
+| Camada | Tecnologia |
+|---|---|
+| Backend (Web) | Node.js + Express |
+| Frontend | HTML / CSS / JS puro (glassmorphism, CSS variables) |
+| Download | yt-dlp + ffmpeg |
+| Container | Docker (imagem node:20-slim + python3) |
+| CLI | Python 3 |
 
-    usage: download [-h] [-p] [-m] [-d] [-l]
+## Web Interface (Docker)
 
-    Music-Downloader baixe músicas de um jeito simples Digitando o nome da
-    música ou trexos/letra da música.
+### Pré-requisitos
 
-    optional arguments:
-      -h, --help         show this help message and exit
-      -p , --playlist    Download entire youtube playlist
-      -m , --music       Nome da música ou letra/trexo da música.
-      -d , --directory   Local onde serão salvo as suas músicas.
-      -l , --link        Link da música para ser baixada
+- Docker instalado
+- WSL (se estiver no Windows) — drives montados em `/mnt/c`, `/mnt/d`, etc.
 
-# Examples
+### Build e execução
 
-    download -p snuff -d ~/Desktop/Musicas/ 
-    download -p [LINK]
-    download -l https://www.youtube.com/watch?v=5abamRO41fE
+```bash
+# Construir a imagem
+docker build -t music-downloader-web ./music-downloader-web
 
-# Download:
+# Executar o container (com acesso às pastas do Windows via WSL)
+docker run -d -p 3000:3000 -v /mnt:/mnt --name music-downloader music-downloader-web
+```
 
-https://sourceforge.net/projects/music-download/files/download/download
+Acesse: [http://localhost:3000](http://localhost:3000)
 
-# After download:
+### Gerenciamento do container
 
-    sudo cp download /usr/bin/download
-this will make the download as a intern program
+```bash
+docker logs music-downloader     # Ver logs
+docker stop music-downloader     # Parar
+docker start music-downloader    # Iniciar novamente
+docker rm music-downloader       # Remover
+```
 
-# Compiling
-    If you want to compile yourself, run:
-    chmod +x requeriments.sh
-    ./requeriments.sh
-    pyinstaller -F --clean main.py -n download
+### Exemplo de uso
+
+1. Abra `http://localhost:3000`
+2. Em "Pasta de destino", clique em 📂 e navegue até `C:\Users\SeuNome\Music`
+3. Cole o link do YouTube em "Música individual"
+4. Clique em **Baixar MP3**
+
+## CLI (Python)
+
+### Pré-requisitos
+
+- Python 3 instalado
+- [yt-dlp](https://github.com/yt-dlp/yt-dlp) instalado (`pip3 install yt-dlp`)
+- ffmpeg instalado
+
+### Uso
+
+```bash
+# Baixar por link
+python3 main.py -l https://youtube.com/watch?v=...
+
+# Buscar música pelo nome ou trecho da letra
+python3 main.py -m "nome da música"
+
+# Baixar playlist
+python3 main.py -p https://youtube.com/playlist?list=...
+
+# Definir pasta de destino
+python3 main.py -l LINK -d ~/Music/
+
+# Ajuda
+python3 main.py -h
+```
+
+### Compilar executável
+
+```bash
+pip3 install pyinstaller
+pyinstaller -F --clean main.py -n download
+```
+
+## API Endpoints
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `POST` | `/download` | Baixa uma música (`url` + `dir` opcional) |
+| `POST` | `/download-list` | Baixa várias músicas (`urls` + `dir`) |
+| `POST` | `/api/extract-playlist` | Extrai vídeos de uma playlist do YouTube |
+| `GET` | `/api/browse?path=` | Lista subdiretórios para o folder browser |
+| `GET` | `/api/quick-paths` | Atalhos para pastas do Windows (Downloads, Música, etc.) |
+
+## Tema
+
+O sistema possui dois temas completos controlados por **CSS custom properties**:
+
+- **`:root`** — tema escuro (default), com glow vermelho e fundo escuro
+- **`[data-theme="light"]`** — tema claro, tons quentes com fundo cru
+
+A alternância é feita por um botão na interface (🌙/☀️) e a escolha fica salva no `localStorage` do navegador. Nenhuma cor é hardcoded nos seletores — todas usam `var(--...)`, garantindo que o tema alterna por completo com transições suaves.
+
+## Variáveis de ambiente
+
+| Variável | Default | Descrição |
+|---|---|---|
+| `PORT` | `3000` | Porta do servidor web |
+
+## Estrutura do projeto
+
+```
+Music-Downloader/
+├── main.py                      # CLI em Python
+├── music-downloader-web/        # Interface web
+│   ├── server.js                # Servidor Express
+│   ├── package.json             # Dependências
+│   ├── Dockerfile               # Imagem Docker
+│   ├── .dockerignore
+│   └── public/
+│       └── index.html           # Frontend
+├── .env.example                 # Exemplo de variáveis de ambiente
+├── .gitignore
+├── AGENTS.md
+├── LICENSE
+└── README.md
+```
+
+## Licença
+
+Este projeto é distribuído sob a licença **GNU General Public License v2.0**. Consulte o arquivo [LICENSE](LICENSE) para mais detalhes.
